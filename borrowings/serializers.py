@@ -60,3 +60,26 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
             book.inventory -= 1
             book.save()
             return Borrowing.objects.create(**validated_data)
+
+
+class BorrowingReturnSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Borrowing
+        fields = ("id", "borrow_date", "expected_return_date", "actual_return_date")
+        read_only_fields = ("id", "borrow_date", "expected_return_date", "actual_return_date")
+
+    def validate(self, attrs):
+        if self.instance.actual_return_date is not None:
+            raise serializers.ValidationError("This borrowing has already been returned.")
+        return attrs
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            instance.actual_return_date = date.today()
+            instance.save()
+
+            book = instance.book
+            book.inventory += 1
+            book.save()
+
+            return instance
