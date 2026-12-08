@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 
@@ -14,6 +15,10 @@ class UserSerializer(serializers.ModelSerializer):
             "style": {"input_type": "password"},
             }
         }
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
 
     def create(self, validated_data):
         """Create a new user with encrypted password and return it"""

@@ -83,7 +83,7 @@ class BorrowingApiTests(APITestCase):
             user=self.other_user,
         )
         res = self.client.get(BORROWINGS_URL)
-        self.assertEqual(len(res.data), 1)
+        self.assertEqual(len(res.data["results"]), 1)
 
     def test_admin_filter_by_invalid_user_id_returns_400(self):
         self.client.force_authenticate(self.admin)
@@ -103,12 +103,12 @@ class BorrowingApiTests(APITestCase):
             user=self.user,
         )
         res_active = self.client.get(BORROWINGS_URL, {"is_active": "true"})
-        self.assertEqual(len(res_active.data), 1)
-        self.assertEqual(res_active.data[0]["id"], active_book.id)
+        self.assertEqual(len(res_active.data["results"]), 1)
+        self.assertEqual(res_active.data["results"][0]["id"], active_book.id)
 
         res_inactive = self.client.get(BORROWINGS_URL, {"is_active": "false"})
-        self.assertEqual(len(res_inactive.data), 1)
-        self.assertEqual(res_inactive.data[0]["id"], returned_book.id)
+        self.assertEqual(len(res_inactive.data["results"]), 1)
+        self.assertEqual(res_inactive.data["results"][0]["id"], returned_book.id)
 
     def test_return_borrowing_increases_inventory_and_cannot_return_twice(self):
         borrowing = Borrowing.objects.create(

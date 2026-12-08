@@ -14,19 +14,27 @@ class PublicUserApiTests(APITestCase):
             "email": "newuser@user.com",
             "first_name": "John",
             "last_name": "Doe",
-            "password": "user123",
+            "password": "LibPass123",
         }
         res = self.client.post(CREATE_USER_URL, payload)
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         user = get_user_model().objects.get(email=payload["email"])
         self.assertTrue(user.check_password(payload["password"]))
 
+    def test_create_user_with_weak_password_fails(self):
+        payload = {
+            "email": "weak@test.com",
+            "password": "12345",
+        }
+        res = self.client.post(CREATE_USER_URL, payload)
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_obtain_jwt_token_success(self):
         get_user_model().objects.create_user(
-            email="tokenuser@user.com", password="user123"
+            email="tokenuser@user.com", password="LibPass123"
         )
         res = self.client.post(
-            TOKEN_URL, {"email": "tokenuser@user.com", "password": "user123"}
+            TOKEN_URL, {"email": "tokenuser@user.com", "password": "LibPass123"}
         )
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn("access", res.data)
@@ -39,7 +47,7 @@ class PrivateUserApiTests(APITestCase):
             email="me@user.com",
             first_name="Jane",
             last_name="Doe",
-            password="user123",
+            password="LibPass123",
         )
         self.client.force_authenticate(self.user)
 
