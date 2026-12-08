@@ -1,7 +1,9 @@
 from datetime import date
 from django.db import transaction
+from django.db.models import F
 from rest_framework import serializers
 
+from books.models import Book
 from books.serializers import BookSerializer
 from borrowings.models import Borrowing
 
@@ -56,9 +58,13 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         with transaction.atomic():
-            book = validated_data["book"]
-            book.inventory -= 1
-            book.save()
+            book = Book.objects.select_for_update().get(pk=validated_data["book"].pk)
+            if book.inventory == 0:
+                raise serializers.ValidationError("This book is currently out of stock.")
+            book.inventory = F("inventory") - 1
+            book.save(update_fields=["inventory"])
+            book.refresh_from_db(fields=["inventory"])
+            validated_data["book"] = book
             return Borrowing.objects.create(**validated_data)
 
 
@@ -75,11 +81,18 @@ class BorrowingReturnSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            instance.actual_return_date = date.today()
-            instance.save()
+            borrowing = Borrowing.objects.select_for_update().get(pk=instance.pk)
+            if borrowing.actual_return_date is not None:
+                raise serializers.ValidationError(
+                    "This borrowing has already been returned."
+                )
+            book = Book.objects.select_for_update().get(pk=borrowing.book_id)
+            borrowing.actual_return_date = date.today()
+            borrowing.save(update_fields=["actual_return_date"])
 
-            book = instance.book
-            book.inventory += 1
-            book.save()
+            book.inventory = F("inventory") + 1
+            book.save(update_fields=["inventory"])
+            book.refresh_from_db(fields=["inventory"])
 
-            return instance
+            borrowing.book = book
+            return borrowing
