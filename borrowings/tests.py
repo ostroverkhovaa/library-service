@@ -77,6 +77,11 @@ class BorrowingApiTests(APITestCase):
         res = self.client.get(BORROWINGS_URL)
         self.assertEqual(len(res.data), 1)
 
+    def test_admin_filter_by_invalid_user_id_returns_400(self):
+        self.client.force_authenticate(self.admin)
+        res = self.client.get(BORROWINGS_URL, {"user_id": "abc"})
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_filter_borrowings_by_is_active(self):
         active_book = Borrowing.objects.create(
             expected_return_date=date.today() + timedelta(days=5),

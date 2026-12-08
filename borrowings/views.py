@@ -2,6 +2,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import mixins, viewsets, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -32,6 +33,10 @@ class BorrowingViewSet(
         else:
             user_id = self.request.query_params.get("user_id")
             if user_id:
+                if not user_id.isdigit():
+                    raise ValidationError(
+                        {"user_id": "user_id must be a positive integer."}
+                    )
                 queryset = queryset.filter(user_id=int(user_id))
 
         is_active = self.request.query_params.get("is_active")
