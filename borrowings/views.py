@@ -1,3 +1,5 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import mixins, viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -61,6 +63,36 @@ class BorrowingViewSet(
         )
         send_telegram_message(message)
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="is_active",
+                type=OpenApiTypes.BOOL,
+                description="Filter by active status (true = not returned yet, false = already returned). Example: ?is_active=true",
+                required=False,
+            ),
+            OpenApiParameter(
+                name="user_id",
+                type=OpenApiTypes.INT,
+                description="Filter borrowings by specific user ID (available for admin users only). Example: ?user_id=1",
+                required=False,
+            ),
+        ]
+    )
+    def list(self, request, *args, **kwargs):
+        """Get a list of borrowings (own borrowings for regular users, all or filtered by user_id for admins)."""
+        return super().list(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Return a borrowed book",
+        description=(
+            "Marks the borrowing as returned by setting actual_return_date to today's date "
+            "and increases the corresponding book's inventory by 1. "
+            "Cannot be called twice for the same borrowing."
+        ),
+        request=None,
+        responses={200: BorrowingReturnSerializer},
+    )
     @action(
         methods=["POST"],
         detail=True,
