@@ -3,9 +3,9 @@ from rest_framework.permissions import IsAuthenticated
 
 from borrowings.models import Borrowing
 from borrowings.serializers import (
-    BorrowingSerializer,
     BorrowingListSerializer,
     BorrowingDetailSerializer,
+    BorrowingCreateSerializer,
 )
 
 
@@ -23,7 +23,9 @@ class BorrowingViewSet(
             return BorrowingListSerializer
         if self.action == "retrieve":
             return BorrowingDetailSerializer
-        return BorrowingSerializer
+        if self.action == "create":
+            return BorrowingCreateSerializer
+        return BorrowingListSerializer
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
