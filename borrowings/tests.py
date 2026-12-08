@@ -16,7 +16,9 @@ def detail_url(borrowing_id):
 
 
 def return_url(borrowing_id):
-    return reverse("borrowings:borrowing-return-borrowing", args=[borrowing_id])
+    return reverse(
+        "borrowings:borrowing-return-borrowing", args=[borrowing_id]
+    )
 
 
 class BorrowingApiTests(APITestCase):
@@ -108,9 +110,13 @@ class BorrowingApiTests(APITestCase):
 
         res_inactive = self.client.get(BORROWINGS_URL, {"is_active": "false"})
         self.assertEqual(len(res_inactive.data["results"]), 1)
-        self.assertEqual(res_inactive.data["results"][0]["id"], returned_book.id)
+        self.assertEqual(
+            res_inactive.data["results"][0]["id"], returned_book.id
+        )
 
-    def test_return_borrowing_increases_inventory_and_cannot_return_twice(self):
+    def test_return_borrowing_increases_inventory_and_cannot_return_twice(
+            self
+    ):
         borrowing = Borrowing.objects.create(
             expected_return_date=date.today() + timedelta(days=5),
             book=self.book,

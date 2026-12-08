@@ -29,10 +29,12 @@ class Borrowing(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(actual_return_date__isnull=True)
-                          | Q(actual_return_date__gte=F("borrow_date")),
+                | Q(actual_return_date__gte=F("borrow_date")),
                 name="actual_return_date_gte_borrow_date",
             ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.book.title} (borrowed by {self.user.email} on {self.borrow_date})"
+        return (f"{self.book.title} "
+                f"(borrowed by {self.user.email} "
+                f"on {self.borrow_date})")

@@ -1,6 +1,7 @@
 from django.core.validators import MinValueValidator
 from django.db import models
 
+
 class Book(models.Model):
     class CoverType(models.TextChoices):
         HARD = "HARD", "Hardcover"

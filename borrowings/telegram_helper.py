@@ -10,7 +10,9 @@ def send_telegram_message(text: str) -> None:
     chat_id = settings.TELEGRAM_CHAT_ID
 
     if not token or not chat_id:
-        logger.warning("Telegram credentials are not configured. Skipping notification.")
+        logger.warning(
+            "Telegram credentials are not configured. Skipping notification."
+        )
         return
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"

@@ -46,7 +46,9 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 
     def validate_book(self, book):
         if book.inventory == 0:
-            raise serializers.ValidationError("This book is currently out of stock.")
+            raise serializers.ValidationError(
+                "This book is currently out of stock."
+            )
         return book
 
     def validate_expected_return_date(self, expected_return_date):
@@ -58,9 +60,14 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         with transaction.atomic():
-            book = Book.objects.select_for_update().get(pk=validated_data["book"].pk)
+            book = (
+                Book.objects.select_for_update().get(
+                    pk=validated_data["book"].pk)
+            )
             if book.inventory == 0:
-                raise serializers.ValidationError("This book is currently out of stock.")
+                raise serializers.ValidationError(
+                    "This book is currently out of stock."
+                )
             book.inventory = F("inventory") - 1
             book.save(update_fields=["inventory"])
             book.refresh_from_db(fields=["inventory"])
@@ -71,17 +78,31 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 class BorrowingReturnSerializer(serializers.ModelSerializer):
     class Meta:
         model = Borrowing
-        fields = ("id", "borrow_date", "expected_return_date", "actual_return_date")
-        read_only_fields = ("id", "borrow_date", "expected_return_date", "actual_return_date")
+        fields = (
+            "id",
+            "borrow_date",
+            "expected_return_date",
+            "actual_return_date"
+        )
+        read_only_fields = (
+            "id",
+            "borrow_date",
+            "expected_return_date",
+            "actual_return_date"
+        )
 
     def validate(self, attrs):
         if self.instance.actual_return_date is not None:
-            raise serializers.ValidationError("This borrowing has already been returned.")
+            raise serializers.ValidationError(
+                "This borrowing has already been returned."
+            )
         return attrs
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            borrowing = Borrowing.objects.select_for_update().get(pk=instance.pk)
+            borrowing = (
+                Borrowing.objects.select_for_update().get(pk=instance.pk)
+            )
             if borrowing.actual_return_date is not None:
                 raise serializers.ValidationError(
                     "This borrowing has already been returned."

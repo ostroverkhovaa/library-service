@@ -34,7 +34,9 @@ class PublicUserApiTests(APITestCase):
             email="tokenuser@user.com", password="LibPass123"
         )
         res = self.client.post(
-            TOKEN_URL, {"email": "tokenuser@user.com", "password": "LibPass123"}
+            TOKEN_URL, {
+                "email": "tokenuser@user.com", "password": "LibPass123"
+            }
         )
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn("access", res.data)
