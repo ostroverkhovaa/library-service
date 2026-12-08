@@ -43,15 +43,23 @@ class BorrowingApiTests(APITestCase):
     def test_create_borrowing_decreases_inventory_and_sends_notification(
         self, mock_send_telegram
     ):
+        self.book.title = "Tom & Jerry"
+        self.book.save()
+
         payload = {
             "expected_return_date": date.today() + timedelta(days=7),
             "book": self.book.id,
         }
-        res = self.client.post(BORROWINGS_URL, payload)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            res = self.client.post(BORROWINGS_URL, payload)
+
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.book.refresh_from_db()
         self.assertEqual(self.book.inventory, 2)
         mock_send_telegram.assert_called_once()
+        sent_text = mock_send_telegram.call_args[0][0]
+        self.assertIn("Tom &amp; Jerry", sent_text)
 
     def test_create_borrowing_zero_inventory_fails(self):
         self.book.inventory = 0

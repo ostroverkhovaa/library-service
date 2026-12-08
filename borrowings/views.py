@@ -1,3 +1,6 @@
+import html
+
+from django.db import transaction
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import mixins, viewsets, status
@@ -59,14 +62,18 @@ class BorrowingViewSet(
 
     def perform_create(self, serializer):
         borrowing = serializer.save(user=self.request.user)
+        title = html.escape(borrowing.book.title)
+        author = html.escape(borrowing.book.author)
+        email = html.escape(borrowing.user.email)
+
         message = (
             f"📚 <b>New Borrowing Created!</b>\n"
-            f"<b>Book:</b> {borrowing.book.title} ({borrowing.book.author})\n"
-            f"<b>User:</b> {borrowing.user.email}\n"
+            f"<b>Book:</b> {title} ({author})\n"
+            f"<b>User:</b> {email}\n"
             f"<b>Borrow date:</b> {borrowing.borrow_date}\n"
             f"<b>Expected return:</b> {borrowing.expected_return_date}"
         )
-        send_telegram_message(message)
+        transaction.on_commit(lambda: send_telegram_message(message))
 
     @extend_schema(
         parameters=[
