@@ -10,6 +10,7 @@ from borrowings.serializers import (
     BorrowingCreateSerializer,
     BorrowingReturnSerializer,
 )
+from borrowings.telegram_helper import send_telegram_message
 
 
 class BorrowingViewSet(
@@ -50,7 +51,15 @@ class BorrowingViewSet(
         return BorrowingListSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        borrowing = serializer.save(user=self.request.user)
+        message = (
+            f"📚 <b>New Borrowing Created!</b>\n"
+            f"<b>Book:</b> {borrowing.book.title} ({borrowing.book.author})\n"
+            f"<b>User:</b> {borrowing.user.email}\n"
+            f"<b>Borrow date:</b> {borrowing.borrow_date}\n"
+            f"<b>Expected return:</b> {borrowing.expected_return_date}"
+        )
+        send_telegram_message(message)
 
     @action(
         methods=["POST"],
