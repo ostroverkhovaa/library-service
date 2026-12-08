@@ -1,0 +1,8 @@
+[flake8]
+max-line-length = 79
+ignore = Q000, W503
+exclude =
+    .git,
+    .venv,
+    __pycache__,
+    */migrations/*

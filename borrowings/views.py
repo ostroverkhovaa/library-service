@@ -45,7 +45,9 @@ class BorrowingViewSet(
         is_active = self.request.query_params.get("is_active")
         if is_active is not None:
             is_active_bool = is_active.lower() == "true"
-            queryset = queryset.filter(actual_return_date__isnull=is_active_bool)
+            queryset = queryset.filter(
+                actual_return_date__isnull=is_active_bool
+            )
 
         return queryset
 
@@ -80,25 +82,30 @@ class BorrowingViewSet(
             OpenApiParameter(
                 name="is_active",
                 type=OpenApiTypes.BOOL,
-                description="Filter by active status (true = not returned yet, false = already returned). Example: ?is_active=true",
+                description="Filter by active status "
+                            "(true = not returned yet, "
+                            "false = already returned). "
+                            "Example: ?is_active=true",
                 required=False,
             ),
             OpenApiParameter(
                 name="user_id",
                 type=OpenApiTypes.INT,
-                description="Filter borrowings by specific user ID (available for admin users only). Example: ?user_id=1",
+                description="Filter borrowings by specific user ID "
+                            "(available for admin users only). "
+                            "Example: ?user_id=1",
                 required=False,
             ),
         ]
     )
     def list(self, request, *args, **kwargs):
-        """Get a list of borrowings (own borrowings for regular users, all or filtered by user_id for admins)."""
         return super().list(request, *args, **kwargs)
 
     @extend_schema(
         summary="Return a borrowed book",
         description=(
-            "Marks the borrowing as returned by setting actual_return_date to today's date "
+            "Marks the borrowing as returned "
+            "by setting actual_return_date to today's date "
             "and increases the corresponding book's inventory by 1. "
             "Cannot be called twice for the same borrowing."
         ),
