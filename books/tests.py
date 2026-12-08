@@ -1,9 +1,12 @@
+from datetime import date, timedelta
+
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from books.models import Book
+from borrowings.models import Borrowing
 
 BOOKS_URL = reverse("books:book-list")
 
@@ -84,3 +87,14 @@ class AdminBookApiTests(APITestCase):
         book = sample_book()
         res = self.client.delete(detail_url(book.id))
         self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_delete_book_with_borrowings_returns_400(self):
+        book = sample_book()
+        Borrowing.objects.create(
+            expected_return_date=date.today() + timedelta(days=5),
+            book=book,
+            user=self.admin,
+        )
+        res = self.client.delete(detail_url(book.id))
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Book.objects.filter(id=book.id).exists())

@@ -11,7 +11,7 @@ class Borrowing(models.Model):
     actual_return_date = models.DateField(null=True, blank=True)
     book = models.ForeignKey(
         Book,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="borrowings"
     )
     user = models.ForeignKey(
