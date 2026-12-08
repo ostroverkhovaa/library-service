@@ -66,28 +66,28 @@ RESTful API for an online library management system built with **Django** and **
 ## 🔑 Authentication (ModHeader / Swagger)
 
 This API uses JWT authentication with a custom **`Authorize`** header instead of the default `Authorization` header:
-1. Obtain an access token via `POST /api/users/token/`.
+1. Obtain an access token via `POST /api/user/token/`.
 2. Add the request header: `Authorize: Bearer <your_access_token>`.
 
 ## 🌐 API Endpoints
 
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/books/` | List all books | Public |
-| `POST` | `/api/books/` | Add a new book | Admin only |
-| `GET` | `/api/books/<id>/` | Retrieve book details | Public |
-| `PUT/PATCH/DELETE` | `/api/books/<id>/` | Update or delete a book | Admin only |
-| `POST` | `/api/users/register/` | Register a new user | Public |
-| `POST` | `/api/users/token/` | Obtain JWT access & refresh tokens | Public |
-| `POST` | `/api/users/token/refresh/` | Refresh JWT access token | Public |
-| `POST` | `/api/users/token/verify/` | Verify JWT token validity | Public |
-| `GET/PUT/PATCH` | `/api/users/me/` | View or update current user profile | Authenticated |
-| `GET` | `/api/borrowings/` | List borrowings (`?is_active=`, `?user_id=`) | Authenticated |
-| `POST` | `/api/borrowings/` | Borrow a book (`inventory -= 1`) | Authenticated |
-| `GET` | `/api/borrowings/<id>/` | Retrieve borrowing details | Owner / Admin |
+| Method | Endpoint                       | Description | Access |
+| :--- |:-------------------------------| :--- | :--- |
+| `GET` | `/api/books/`                  | List all books | Public |
+| `POST` | `/api/books/`                  | Add a new book | Admin only |
+| `GET` | `/api/books/<id>/`             | Retrieve book details | Public |
+| `PUT/PATCH/DELETE` | `/api/books/<id>/`             | Update or delete a book | Admin only |
+| `POST` | `/api/user/register/`          | Register a new user | Public |
+| `POST` | `/api/user/token/`             | Obtain JWT access & refresh tokens | Public |
+| `POST` | `/api/user/token/refresh/`     | Refresh JWT access token | Public |
+| `POST` | `/api/user/token/verify/`      | Verify JWT token validity | Public |
+| `GET/PUT/PATCH` | `/api/user/me/`                | View or update current user profile | Authenticated |
+| `GET` | `/api/borrowings/`             | List borrowings (`?is_active=`, `?user_id=`) | Authenticated |
+| `POST` | `/api/borrowings/`             | Borrow a book (`inventory -= 1`) | Authenticated |
+| `GET` | `/api/borrowings/<id>/`        | Retrieve borrowing details | Owner / Admin |
 | `POST` | `/api/borrowings/<id>/return/` | Return a borrowed book (`inventory += 1`) | Owner / Admin |
-| `GET` | `/api/doc/swagger/` | Interactive Swagger API documentation | Public |
-| `GET` | `/api/doc/redoc/` | ReDoc API documentation | Public |
+| `GET` | `/api/doc/swagger/`            | Interactive Swagger API documentation | Public |
+| `GET` | `/api/doc/redoc/`              | ReDoc API documentation | Public |
 
 ## 📝 Running Tests
 
